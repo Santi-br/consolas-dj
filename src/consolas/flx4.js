@@ -51,7 +51,7 @@ const deck = (n) => {
       para: 'Eligen qué van a hacer los 8 pads de abajo.',
       como: ['HOT CUE: guardar puntos del tema y saltar a ellos.', 'PAD FX1: efectos que suenan mientras apretás el pad.', 'BEAT JUMP: saltar para atrás o para adelante sin perder el ritmo.', 'SAMPLER: disparar sonidos sueltos.'],
       shift: 'Cada uno abre otro modo: Keyboard (un punto en distintas notas), Pad FX 2 (más efectos), Beat Loop (loops de distinto largo) y Key Shift (cambiar el tono).' },
-    { id: id('pads'), nombre: 'Los 8 pads', dice: null, partes: Array.from({ length: 8 }, (_, i) => ({ t: 'pad', x: X(107 + (i % 4) * 47), y: i < 4 ? 477 : 524, w: 38, h: 38 })),
+    { id: id('pads'), nombre: 'Los 8 pads', dice: null, partes: Array.from({ length: 8 }, (_, i) => ({ t: 'pad', x: X(107 + (i % 4) * 47), y: i < 4 ? 477 : 524, w: 38, h: 38, color: ['#ff3d5a', '#ff9d2e', '#3d8bff', '#ffe04a', '#3de07a', '#35d6ff', '#b061ff', '#ff5ad0'][i] })),
       para: 'Son botones para tocar con los dedos. Lo que hacen depende del modo que elegiste arriba.',
       como: ['En HOT CUE: un pad vacío guarda el punto donde estás. Si ya tiene uno, salta ahí y suena.', 'En PAD FX1: mantené apretado para que suene el efecto y soltá para cortarlo.', 'En BEAT JUMP: los de número impar van para atrás y los pares para adelante. De fábrica, 1, 2, 4 y 8 golpes.', 'En SAMPLER: cada pad dispara un sonido cargado.'],
       shift: 'En HOT CUE borra el punto guardado. En BEAT JUMP, los pads 7 y 8 achican o agrandan los saltos. En SAMPLER frena el sonido o carga uno nuevo si el pad está libre.',
@@ -162,15 +162,17 @@ const adelante = [
 ];
 
 export default {
-  nombre: 'DDJ-FLX4', marca: 'Pioneer DJ',
+  id: 'flx4', nombre: 'DDJ-FLX4', marca: 'Pioneer DJ',
+  caja: { x: 0, y: 13, w: 1020, h: 564 }, ancho: 1020, alto: .83,
+  programa: 'rekordbox en la compu',
   zonas: [
-    { id: 'todo', nombre: 'Todo', vista: { x: 510, y: 300, w: 1130, h: 600 } },
-    { id: 'd1', nombre: 'Deck 1', titulo: 'Deck 1 (izquierda)', vista: { x: 174, y: 295, w: 350, h: 570 }, partes: deck(1) },
-    { id: 'mezcla', nombre: 'Mezclador', vista: { x: 510, y: 295, w: 330, h: 570 }, partes: mezclador },
-    { id: 'fx', nombre: 'Efectos', vista: { x: 625, y: 350, w: 200, h: 330 }, partes: efectos },
-    { id: 'd2', nombre: 'Deck 2', titulo: 'Deck 2 (derecha)', vista: { x: 846, y: 295, w: 350, h: 570 }, partes: deck(2) },
-    { id: 'atras', nombre: 'Atrás', vista: { cara: 'atras', x: 437, w: 580 }, partes: atras },
-    { id: 'adelante', nombre: 'Adelante', vista: { cara: 'adelante', x: 510, w: 700 }, partes: adelante },
+    { id: 'todo', nombre: 'Todo', color: 'turquesa', vista: { x: 510, y: 300, w: 1130, h: 600 } },
+    { id: 'd1', nombre: 'Deck 1', titulo: 'Deck 1 (izquierda)', color: 'magenta', vista: { x: 174, y: 295, w: 350, h: 570 }, partes: deck(1) },
+    { id: 'mezcla', nombre: 'Mezclador', color: 'amarillo', vista: { x: 510, y: 295, w: 330, h: 570 }, partes: mezclador },
+    { id: 'fx', nombre: 'Efectos', color: 'verde', vista: { x: 625, y: 350, w: 200, h: 330 }, partes: efectos },
+    { id: 'd2', nombre: 'Deck 2', titulo: 'Deck 2 (derecha)', color: 'naranja', vista: { x: 846, y: 295, w: 350, h: 570 }, partes: deck(2) },
+    { id: 'atras', nombre: 'Atrás', color: 'azul', vista: { cara: 'atras', x: 437, w: 580 }, partes: atras },
+    { id: 'adelante', nombre: 'Adelante', color: 'turquesa', vista: { cara: 'adelante', x: 510, w: 700 }, partes: adelante },
   ],
   // Lo escrito sobre la consola: [texto, x, y, tamaño, estilo]. Estilo 'caja' = segunda función (SHIFT).
   escritos: [

@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^6.0.0",
+    "@fontsource-variable/unbounded": "^6.0.0",
     "vite": "^7.3.8",
     "vite-plugin-singlefile": "^2.3.4"
   }
