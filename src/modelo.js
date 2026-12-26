@@ -12,7 +12,7 @@ export function normalizar(d) {
     escritosAtras: (d.escritosAtras || []).map(([t, x]) => [t, (x - X) * k]), escritosAdelante: (d.escritosAdelante || []).map(([t, x]) => [t, (x - X) * k]) };
 }
 const LETRA = '"Mona Sans Variable", sans-serif';
-const LUCES = { verde: '#3fe07a', naranja: '#ffb054', azul: '#7cc0ff', rojo: '#ff4d5a', blanco: '#f4f3ef' };
+const LUCES = { verde: '#3fe07a', naranja: '#ffb054', azul: '#7cc0ff', rojo: '#ff4d5a', blanco: '#f4f3ef', ambar: '#ff9a1c' };
 
 const mat = (color, roughness = .6, metalness = 0, extra) => new T.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 
@@ -111,7 +111,7 @@ export function armar(datos, { anisotropia = 8 } = {}) {
       if (p.t === 'redondo' || p.t === 'rect') {
         const oscuro = !p.negro && (p.claro || !p.luz); g.fillStyle = oscuro ? '#c9c9c5' : '#17181a';
         g.beginPath(); p.r ? g.arc(p.x, p.y, p.r, 0, 7) : g.rect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h); g.fill();
-        g.fillStyle = oscuro ? '#1b1d1f' : p.luz ? LUCES[p.luz] : '#e9e8e4'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = oscuro ? '#1b1d1f' : p.luz || p.tinta ? LUCES[p.luz || p.tinta] : '#e9e8e4'; g.textAlign = 'center'; g.textBaseline = 'middle';
         const l = p.texto || (p.signo ? [p.signo] : []), an = (p.r ? p.r * 1.55 : p.w * .84), al = p.r ? p.r * 1.3 : p.h * .72;
         let tam = Math.min(p.signo ? (p.r ? p.r * .8 : p.h * .62) : 12, al / Math.max(1, l.length)); g.font = `700 ${tam}px ${LETRA}`;
         const mayor = Math.max(1, ...l.map((s) => g.measureText(s).width)); if (mayor > an) tam *= an / mayor;
@@ -159,12 +159,15 @@ export function armar(datos, { anisotropia = 8 } = {}) {
       if (p.t === 'redondo' || p.t === 'rect' || p.t === 'pad') {
         const w = p.r ? p.r / 50 : p.w / 100, h = p.r ? w : p.h / 100, r = p.r ? w / 2 : p.t === 'pad' ? .045 : .025, a = p.t === 'pad' ? .075 : p.r > 20 ? .09 : .07;
         ancho = w; prof = h; alto = a; radio = r + .03;
-        const luz = p.t === 'pad' ? p.color || '#ff7a3c' : LUCES[p.luz] || '#ffffff', reposo = p.t === 'pad' ? .5 : p.luz ? .55 : .22;
-        const m = p.t === 'pad' ? mat('#24242c', .8, 0, { emissive: luz, emissiveIntensity: reposo }) : p.claro || (!p.luz && !p.negro) ? M.claro : M.negro;
-        if (p.r > 15 || p.t === 'pad' || p.luz) malla(tecla(w + .07, h + .07, .025, r + .035, .008), p.luz ? mat('#222', .5, 0, { emissive: luz, emissiveIntensity: .95 }) : M.negro, g);
+        // filo: goma negra con los costados iluminados. lleno: se ilumina entero. linea: negro con una rayita de color. aro: 'gris', aro sin luz.
+        const filo = p.t === 'pad' ? !p.linea : p.filo, luz = p.t === 'pad' ? p.color || LUCES.ambar : LUCES[p.luz] || '#ffffff', reposo = filo || p.lleno ? .85 : p.t === 'pad' ? .9 : p.luz ? .55 : .22;
+        const m = filo || p.lleno ? mat('#3a2408', .5, 0, { emissive: luz, emissiveIntensity: reposo }) : p.t === 'pad' ? M.negro : p.claro || (!p.luz && !p.negro) ? M.claro : M.negro;
+        if (p.r > 15 || p.t === 'pad' || p.luz) malla(tecla(w + .07, h + .07, .025, r + .035, .008), p.aro ? M.metal : p.luz && !filo && !p.lleno ? mat('#222', .5, 0, { emissive: luz, emissiveIntensity: .95 }) : M.negro, g);
         const t = new T.Group(); g.add(t); malla(tecla(w, h, a, r), m, t);
-        let brillo = p.t === 'pad' ? m : null;
-        if (p.t !== 'pad') { const mm = mTapa.clone(); mm.emissiveIntensity = reposo; brillo = mm; malla(sobreTapa(rectangulo(w - .03, h - .03, r), x, z), mm, t, 0, a + .003).castShadow = false; }
+        let brillo = m;
+        if (p.t === 'pad' && filo) malla(tecla(w - .085, h - .085, a + .008, .03), M.goma, t);
+        if (p.linea) { brillo = mat('#111', .5, 0, { emissive: luz, emissiveIntensity: reposo }); malla(caja, brillo, t, 0, a, h * .2, [w * .72, .008, .024]); }
+        if (p.t !== 'pad' && !p.lleno) { const mm = mTapa.clone(); mm.emissiveIntensity = reposo; if (!filo) brillo = mm; else mm.emissiveIntensity = .5; const b = filo ? .05 : .03; malla(sobreTapa(rectangulo(w - b, h - b, p.r ? (w - b) / 2 : r), x, z), mm, t, 0, a + .003).castShadow = false; }
         mover = (k) => { const q = Math.max(0, k); t.position.y = -q * .045; brillo.emissiveIntensity = reposo + q * .8; };
       }
       if (p.t === 'perilla') {
@@ -224,8 +227,8 @@ export function armar(datos, { anisotropia = 8 } = {}) {
     return { g, p, ancho, prof, alto, radio, mover };
   }
 
-  // Dos marcas con la misma forma: la elegida (ámbar, con resplandor) y la que está bajo el cursor (blanca, más fina).
-  const marcaDe = (color, grosor) => ({ m: new T.MeshBasicMaterial({ color, toneMapped: false }), grosor, grupo: raiz.add(new T.Group()).children.at(-1) }), elegida = marcaDe('#ffcf94', .03), rozada = marcaDe('#f1f0ec', .018);
+  // Dos marcas con la misma forma: la elegida (blanca con resplandor, para distinguirse de las luces ámbar) y la que está bajo el cursor (blanca, más fina).
+  const marcaDe = (color, grosor) => ({ m: new T.MeshBasicMaterial({ color, toneMapped: false }), grosor, grupo: raiz.add(new T.Group()).children.at(-1) }), elegida = marcaDe('#ffffff', .03), rozada = marcaDe('#f1f0ec', .018);
   for (const z of zonas) for (const def of z.partes) {
     const c = { ...def, zona: z, piezas: [] };
     for (const p of def.partes) {
@@ -248,7 +251,7 @@ export function armar(datos, { anisotropia = 8 } = {}) {
       else { o.rotation.x = -Math.PI / 2; o.position.set(v.x, q.p.t === 'plato' ? .31 : .012, v.z); if (q.p.t === 'plato') o.scale.setScalar(.95); }
       grupo.add(o);
       // Resplandor: anillos cada vez más anchos y tenues, como luz sobre el panel.
-      if (m === elegida.m) for (const [k, op] of [[.05, .3], [.11, .16], [.2, .09]]) { const f = rectangulo(w + gr * 2 + k * 2, h + gr * 2 + k * 2, r + gr + k); f.holes.push(rectangulo(w, h, r)); const b = new T.Mesh(new T.ShapeGeometry(f, 30), new T.MeshBasicMaterial({ color: '#ffb35c', transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })); b.position.z = -.002; o.add(b); }
+      if (m === elegida.m) for (const [k, op] of [[.05, .3], [.11, .16], [.2, .09]]) { const f = rectangulo(w + gr * 2 + k * 2, h + gr * 2 + k * 2, r + gr + k); f.holes.push(rectangulo(w, h, r)); const b = new T.Mesh(new T.ShapeGeometry(f, 30), new T.MeshBasicMaterial({ color: '#e6ecff', transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })); b.position.z = -.002; o.add(b); }
     }
   }
   function soltar() { raiz.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const t of ['map', 'emissiveMap', 'bumpMap', 'anisotropyMap']) m[t]?.dispose(); m.dispose(); } }); raiz.removeFromParent(); }
