@@ -308,7 +308,7 @@ export default {
   caja: { x: 352, y: 428, w: 593, h: 618 },
   ancho: 861,
   alto: 1.7,
-  programa: 'Mezclador de 4 canales de boliche: con reproductores, bandejas, compu o celular',
+  programa: 'reproductores, bandejas, compu o celular conectados',
   zonas: [
     { id: 'todo', nombre: 'Todo', vista: { x: 648, y: 737, w: 640, h: 668 } },
     { id: 'canales', nombre: 'Canales', titulo: 'Canales y crossfader', vista: { x: 645, y: 745, w: 340, h: 600 }, partes: canales },

@@ -186,7 +186,7 @@ export default {
   caja: { x: 342, y: 440, w: 549, h: 756 },
   ancho: 696,
   alto: 1.7,
-  programa: 'Reproductor de cabina: música en pendrive o tarjeta SD, preparada con rekordbox',
+  programa: 'música en pendrive o tarjeta SD, preparada con rekordbox',
   zonas: [
     { id: 'todo', nombre: 'Todo', vista: { x: 616, y: 818, w: 593, h: 817 } },
     { id: 'plato', nombre: 'Plato', titulo: 'Plato, play y cue', vista: { x: 616, y: 950, w: 560, h: 500 }, partes: zonaPlato },

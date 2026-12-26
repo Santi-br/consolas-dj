@@ -109,9 +109,9 @@ export function armar(datos, { anisotropia = 8 } = {}) {
       if (p.t === 'vfader') { g.strokeStyle = '#6d6e6e'; g.lineWidth = .8; for (let i = 0; i <= 10; i++) { const y = p.y + (i / 10 - .5) * p.l * .92, w = Math.max(p.w * .5 - 2, 6) + (i % 5 ? 0 : 4); g.beginPath(); g.moveTo(p.x - w, y); g.lineTo(p.x + w, y); g.stroke(); } }
       if (p.t === 'hfader') { g.strokeStyle = '#6d6e6e'; for (const d of [-.42, 0, .42]) { g.beginPath(); g.moveTo(p.x + d * p.l, p.y - p.h / 2); g.lineTo(p.x + d * p.l, p.y + p.h / 2); g.stroke(); } }
       if (p.t === 'redondo' || p.t === 'rect') {
-        const oscuro = !p.negro && (p.claro || !p.luz); g.fillStyle = oscuro ? '#c9c9c5' : '#17181a';
+        const oscuro = !p.negro && (p.claro || !p.luz); g.fillStyle = oscuro ? '#c9c9c5' : p.lleno ? LUCES[p.luz] : '#17181a';
         g.beginPath(); p.r ? g.arc(p.x, p.y, p.r, 0, 7) : g.rect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h); g.fill();
-        g.fillStyle = oscuro ? '#1b1d1f' : p.luz || p.tinta ? LUCES[p.luz || p.tinta] : '#e9e8e4'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = oscuro || p.lleno ? '#1b1d1f' : p.luz || p.tinta ? LUCES[p.luz || p.tinta] : '#e9e8e4'; g.textAlign = 'center'; g.textBaseline = 'middle';
         const l = p.texto || (p.signo ? [p.signo] : []), an = (p.r ? p.r * 1.55 : p.w * .84), al = p.r ? p.r * 1.3 : p.h * .72;
         let tam = Math.min(p.signo ? (p.r ? p.r * .8 : p.h * .62) : 12, al / Math.max(1, l.length)); g.font = `700 ${tam}px ${LETRA}`;
         const mayor = Math.max(1, ...l.map((s) => g.measureText(s).width)); if (mayor > an) tam *= an / mayor;
@@ -167,7 +167,7 @@ export function armar(datos, { anisotropia = 8 } = {}) {
         let brillo = m;
         if (p.t === 'pad' && filo) malla(tecla(w - .085, h - .085, a + .008, .03), M.goma, t);
         if (p.linea) { brillo = mat('#111', .5, 0, { emissive: luz, emissiveIntensity: reposo }); malla(caja, brillo, t, 0, a, h * .2, [w * .72, .008, .024]); }
-        if (p.t !== 'pad' && !p.lleno) { const mm = mTapa.clone(); mm.emissiveIntensity = reposo; if (!filo) brillo = mm; else mm.emissiveIntensity = .5; const b = filo ? .05 : .03; malla(sobreTapa(rectangulo(w - b, h - b, p.r ? (w - b) / 2 : r), x, z), mm, t, 0, a + .003).castShadow = false; }
+        if (p.t !== 'pad' && (!p.lleno || p.texto)) { const mm = mTapa.clone(); mm.emissiveIntensity = reposo; if (!filo) brillo = mm; else mm.emissiveIntensity = .5; const b = filo ? .05 : .03; malla(sobreTapa(rectangulo(w - b, h - b, p.r ? (w - b) / 2 : r), x, z), mm, t, 0, a + .003).castShadow = false; }
         mover = (k) => { const q = Math.max(0, k); t.position.y = -q * .045; brillo.emissiveIntensity = reposo + q * .8; };
       }
       if (p.t === 'perilla') {
