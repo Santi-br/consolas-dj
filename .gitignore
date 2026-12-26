@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-solo/
+Consolas DJ.html
+# Notas internas de trabajo
+.claude/
+CLAUDE.md
+PRODUCT.md
