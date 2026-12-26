@@ -11,8 +11,8 @@ export function normalizar(d) {
     lineas: (d.lineas || []).map(([a, b, c, e, g]) => [(a - X) * k, (b - Y) * k, (c - X) * k, (e - Y) * k, Math.max(.8, g * k)]),
     escritosAtras: (d.escritosAtras || []).map(([t, x]) => [t, (x - X) * k]), escritosAdelante: (d.escritosAdelante || []).map(([t, x]) => [t, (x - X) * k]) };
 }
-const LETRA = '"Archivo Variable", sans-serif';
-const LUCES = { verde: '#3fe07a', naranja: '#ff9a2e', azul: '#58b7ff', rojo: '#ff4050', blanco: '#f4f8ff' };
+const LETRA = '"Mona Sans Variable", sans-serif';
+const LUCES = { verde: '#3fe07a', naranja: '#ffb054', azul: '#7cc0ff', rojo: '#ff4d5a', blanco: '#f4f3ef' };
 
 const mat = (color, roughness = .6, metalness = 0, extra) => new T.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 
@@ -29,9 +29,26 @@ function tecla(w, h, alto, r, bisel = .015) {
   return g.rotateX(-Math.PI / 2);
 }
 function perillaGeo() {
-  const s = new T.Shape(), n = 18, k = n * 6;
-  for (let i = 0; i <= k; i++) { const a = i / k * Math.PI * 2, r = .93 + .07 * Math.cos(a * n); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
-  return new T.ExtrudeGeometry(s, { depth: 1, bevelSize: .08, bevelThickness: .08, bevelSegments: 2 }).rotateX(-Math.PI / 2);
+  const s = new T.Shape(), n = 26, k = n * 6;
+  for (let i = 0; i <= k; i++) { const a = i / k * Math.PI * 2, r = .955 + .045 * Math.cos(a * n); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  const g = new T.ExtrudeGeometry(s, { depth: 1, bevelSize: .07, bevelThickness: .07, bevelSegments: 3 }).rotateX(-Math.PI / 2), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const f = 1 - .15 * Math.max(0, p.getY(i)); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); }
+  return g;
+}
+// Capuchón de fader: hundido en el medio para el dedo. `largo` va en el sentido del recorrido.
+function capuchon(largo, ancho, vertical) {
+  const b = .012, h = largo / 2 - b, s = new T.Shape([[-h, 0], [-h, .09], [-h * .74, .18], [-h * .5, .185], [-h * .16, .125], [h * .16, .125], [h * .5, .185], [h * .74, .18], [h, .09], [h, 0]].map(([a, y]) => new T.Vector2(a, y)));
+  const g = new T.ExtrudeGeometry(s, { depth: ancho - b * 2, bevelSize: b, bevelThickness: b, bevelSegments: 2 }).translate(0, 0, -ancho / 2 + b); return vertical ? g.rotateY(Math.PI / 2) : g;
+}
+// Grano muy fino de la pintura: evita el aspecto de plástico liso.
+function grano(repetir) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 118 + Math.random() * 20; d.data.set([v, v, v, 255], i); }
+  g.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...repetir); t.anisotropy = 4; return t;
+}
+// Sentido del surco en cada punto del disco: así el brillo gira con la luz, como en un plato real.
+function surcos() {
+  const n = 128, d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = Math.atan2(y - n / 2 + .5, x - n / 2 + .5) + Math.PI / 2; d.set([(Math.cos(a) * .5 + .5) * 255, (Math.sin(a) * .5 + .5) * 255, 255, 255], (y * n + x) * 4); }
+  const t = new T.DataTexture(d, n, n); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t;
 }
 
 function lienzo(w, h, dibujar) {
@@ -41,7 +58,7 @@ function lienzo(w, h, dibujar) {
 
 function escribir(g, texto, x, y, tam = 7.5, estilo) {
   g.font = `${estilo === 'caja' ? 600 : 650} ${tam}px ${LETRA}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (estilo === 'caja') { const w = g.measureText(texto).width + 5; g.strokeStyle = '#a9b0b3'; g.lineWidth = .7; g.beginPath(); g.roundRect(x - w / 2, y - tam * .72, w, tam * 1.44, 1.5); g.stroke(); g.fillStyle = '#c3c9cb'; } else g.fillStyle = '#f1f3f3';
+  if (estilo === 'caja') { const w = g.measureText(texto).width + 5; g.strokeStyle = '#8a8b8a'; g.lineWidth = .7; g.beginPath(); g.roundRect(x - w / 2, y - tam * .72, w, tam * 1.44, 1.5); g.stroke(); g.fillStyle = '#b7b7b3'; } else g.fillStyle = '#e9e8e4';
   g.fillText(texto, x, y + tam * .06);
 }
 
@@ -68,29 +85,33 @@ export function armar(datos, { anisotropia = 8 } = {}) {
   const ALTO = datos.alto, W = datos.W, H = datos.H, S = Math.min(4, 4000 / Math.max(W, H)), px = (x) => (x - W / 2) / 100, pz = (y) => (y - H / 2) / 100, aw = W / 100 - .08, ad = H / 100 - .08;
   const raiz = new T.Group(), controles = [], tocables = [];
   const M = {
-    cuerpo: mat('#1b1c22', .5), negro: mat('#121314', .5), goma: mat('#26282b', .82), claro: mat('#c9cdcf', .4), gris: mat('#3a3d41', .5),
+    cuerpo: mat('#17181a', .46, .25, { bumpMap: grano([3, 3]), bumpScale: .5 }), negro: mat('#0c0d0e', .42), goma: mat('#1b1c1e', .62), claro: mat('#c4c4c1', .42), gris: mat('#2b2c2f', .34, .5),
     linea: new T.MeshBasicMaterial({ color: '#ffffff' }), metal: mat('#d5d8da', .25, .9), oro: mat('#d9b04a', .3, .9), hueco: new T.MeshBasicMaterial({ color: '#050505' }),
   };
-  const perillaG = perillaGeo(), cilindro = new T.CylinderGeometry(1, 1, 1, 48).translate(0, .5, 0), caja = new T.BoxGeometry(1, 1, 1);
+  const surco = surcos(), perillaG = perillaGeo(), cilindro = new T.CylinderGeometry(1, 1, 1, 48).translate(0, .5, 0), caja = new T.BoxGeometry(1, 1, 1);
   const malla = (g, m, padre, x = 0, y = 0, z = 0, s) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); if (s) o.scale.set(...s); o.castShadow = o.receiveShadow = true; padre.add(o); return o; };
   const zonas = datos.zonas.filter((z) => z.partes), todas = zonas.flatMap((z) => z.partes.flatMap((c) => c.partes)), deArriba = todas.filter((p) => !p.cara);
 
   // Cuerpo
-  const cg = new T.ExtrudeGeometry(rectangulo(aw, ad, .16), { depth: ALTO - .08, bevelSize: .04, bevelThickness: .04, bevelSegments: 3, curveSegments: 8 }).rotateX(-Math.PI / 2).translate(0, -ALTO + .04, 0);
+  const cg = new T.ExtrudeGeometry(rectangulo(aw, ad, .16), { depth: ALTO - .08, bevelSize: .04, bevelThickness: .04, bevelSegments: 5, curveSegments: 8 }).rotateX(-Math.PI / 2).translate(0, -ALTO + .04, 0);
   const cuerpo = malla(cg, M.cuerpo, raiz);
 
   // Tapa: todo lo escrito va en una sola imagen, incluidas las letras de los botones.
   const tapa = lienzo(Math.round(W * S), Math.round(H * S), (g) => {
-    g.scale(S, S); g.fillStyle = '#1d1e25'; g.fillRect(0, 0, W, H);
-    for (const [a, b, c, d, w] of datos.lineas) { g.strokeStyle = w > 1 ? '#0c0d0e' : '#5d6468'; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
+    g.scale(S, S); g.fillStyle = '#17181a'; g.fillRect(0, 0, W, H);
+    // Sombra de contacto debajo de cada pieza.
+    g.save(); g.fillStyle = '#08090a'; g.shadowColor = 'rgb(0 0 0 / .85)';
+    for (const p of deArriba) { if (p.t === 'borde' || p.t === 'nivel') continue; const v = p.t === 'vfader', f = v || p.t === 'hfader', w = p.r ? p.r : (f ? (v ? 5 : p.l) : p.w) / 2, h = p.r ? p.r : (f ? (v ? p.l : 5) : p.h) / 2; g.shadowBlur = (p.t === 'plato' ? 26 : 9) * S; g.shadowOffsetY = (p.t === 'plato' ? 7 : 2.5) * S; g.beginPath(); p.r ? g.arc(p.x, p.y, w, 0, 7) : g.roundRect(p.x - w, p.y - h, w * 2, h * 2, 3); g.fill(); }
+    g.restore();
+    for (const [a, b, c, d, w] of datos.lineas) { g.strokeStyle = w > 1 ? '#060707' : '#4c4d4f'; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
     for (const p of deArriba) {
-      if (p.t === 'perilla' && !p.lisa) { g.strokeStyle = '#a9b0c0'; g.lineWidth = 1; for (let i = 0; i <= 10; i++) { const a = (-225 + i * 27) * Math.PI / 180; g.beginPath(); g.moveTo(p.x + Math.cos(a) * (p.r + 1.5), p.y + Math.sin(a) * (p.r + 1.5)); g.lineTo(p.x + Math.cos(a) * (p.r + (i % 5 ? 3 : 4.5)), p.y + Math.sin(a) * (p.r + (i % 5 ? 3 : 4.5))); g.stroke(); } }
-      if (p.t === 'vfader') { g.strokeStyle = '#848c90'; g.lineWidth = .8; for (let i = 0; i <= 10; i++) { const y = p.y + (i / 10 - .5) * p.l * .92, w = Math.max(p.w * .5 - 2, 6) + (i % 5 ? 0 : 4); g.beginPath(); g.moveTo(p.x - w, y); g.lineTo(p.x + w, y); g.stroke(); } }
-      if (p.t === 'hfader') { g.strokeStyle = '#848c90'; for (const d of [-.42, 0, .42]) { g.beginPath(); g.moveTo(p.x + d * p.l, p.y - p.h / 2); g.lineTo(p.x + d * p.l, p.y + p.h / 2); g.stroke(); } }
+      if (p.t === 'perilla' && !p.lisa) { g.strokeStyle = '#8d8e8d'; g.lineWidth = 1; for (let i = 0; i <= 10; i++) { const a = (-225 + i * 27) * Math.PI / 180; g.beginPath(); g.moveTo(p.x + Math.cos(a) * (p.r + 1.5), p.y + Math.sin(a) * (p.r + 1.5)); g.lineTo(p.x + Math.cos(a) * (p.r + (i % 5 ? 3 : 4.5)), p.y + Math.sin(a) * (p.r + (i % 5 ? 3 : 4.5))); g.stroke(); } }
+      if (p.t === 'vfader') { g.strokeStyle = '#6d6e6e'; g.lineWidth = .8; for (let i = 0; i <= 10; i++) { const y = p.y + (i / 10 - .5) * p.l * .92, w = Math.max(p.w * .5 - 2, 6) + (i % 5 ? 0 : 4); g.beginPath(); g.moveTo(p.x - w, y); g.lineTo(p.x + w, y); g.stroke(); } }
+      if (p.t === 'hfader') { g.strokeStyle = '#6d6e6e'; for (const d of [-.42, 0, .42]) { g.beginPath(); g.moveTo(p.x + d * p.l, p.y - p.h / 2); g.lineTo(p.x + d * p.l, p.y + p.h / 2); g.stroke(); } }
       if (p.t === 'redondo' || p.t === 'rect') {
-        const oscuro = !p.negro && (p.claro || !p.luz); g.fillStyle = oscuro ? '#cfd3d5' : '#17181a';
+        const oscuro = !p.negro && (p.claro || !p.luz); g.fillStyle = oscuro ? '#c9c9c5' : '#17181a';
         g.beginPath(); p.r ? g.arc(p.x, p.y, p.r, 0, 7) : g.rect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h); g.fill();
-        g.fillStyle = oscuro ? '#1b1d1f' : p.luz ? LUCES[p.luz] : '#f1f3f3'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = oscuro ? '#1b1d1f' : p.luz ? LUCES[p.luz] : '#e9e8e4'; g.textAlign = 'center'; g.textBaseline = 'middle';
         const l = p.texto || (p.signo ? [p.signo] : []), an = (p.r ? p.r * 1.55 : p.w * .84), al = p.r ? p.r * 1.3 : p.h * .72;
         let tam = Math.min(p.signo ? (p.r ? p.r * .8 : p.h * .62) : 12, al / Math.max(1, l.length)); g.font = `700 ${tam}px ${LETRA}`;
         const mayor = Math.max(1, ...l.map((s) => g.measureText(s).width)); if (mayor > an) tam *= an / mayor;
@@ -100,7 +121,7 @@ export function armar(datos, { anisotropia = 8 } = {}) {
     for (const e of datos.escritos) escribir(g, ...e);
   });
   tapa.anisotropy = anisotropia;
-  const mTapa = new T.MeshStandardMaterial({ map: tapa, roughness: .55, emissive: '#ffffff', emissiveMap: tapa, emissiveIntensity: .3 });
+  const mTapa = new T.MeshStandardMaterial({ map: tapa, roughness: .5, metalness: .2, emissive: '#ffffff', emissiveMap: tapa, emissiveIntensity: .22, bumpMap: grano([W / 100 * 3, H / 100 * 3]), bumpScale: .5 });
   // Pone la imagen de la tapa sobre cualquier cara plana, según el lugar que ocupa.
   const sobreTapa = (forma, x, z) => { const g = new T.ShapeGeometry(forma, 14).rotateX(-Math.PI / 2), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, ((p.getX(i) + x) * 100 + W / 2) / W, 1 - ((p.getZ(i) + z) * 100 + H / 2) / H); return g; };
   malla(sobreTapa(rectangulo(aw, ad, .16), 0, 0), mTapa, raiz, 0, .002).castShadow = false;
@@ -138,7 +159,7 @@ export function armar(datos, { anisotropia = 8 } = {}) {
       if (p.t === 'redondo' || p.t === 'rect' || p.t === 'pad') {
         const w = p.r ? p.r / 50 : p.w / 100, h = p.r ? w : p.h / 100, r = p.r ? w / 2 : p.t === 'pad' ? .045 : .025, a = p.t === 'pad' ? .075 : p.r > 20 ? .09 : .07;
         ancho = w; prof = h; alto = a; radio = r + .03;
-        const luz = p.t === 'pad' ? p.color || '#ff7a3c' : LUCES[p.luz] || '#ffffff', reposo = p.t === 'pad' ? .55 : p.luz ? .5 : .3;
+        const luz = p.t === 'pad' ? p.color || '#ff7a3c' : LUCES[p.luz] || '#ffffff', reposo = p.t === 'pad' ? .5 : p.luz ? .55 : .22;
         const m = p.t === 'pad' ? mat('#24242c', .8, 0, { emissive: luz, emissiveIntensity: reposo }) : p.claro || (!p.luz && !p.negro) ? M.claro : M.negro;
         if (p.r > 15 || p.t === 'pad' || p.luz) malla(tecla(w + .07, h + .07, .025, r + .035, .008), p.luz ? mat('#222', .5, 0, { emissive: luz, emissiveIntensity: .95 }) : M.negro, g);
         const t = new T.Group(); g.add(t); malla(tecla(w, h, a, r), m, t);
@@ -150,16 +171,16 @@ export function armar(datos, { anisotropia = 8 } = {}) {
         const r = p.r / 100; ancho = prof = r * 2; alto = r > .15 ? .25 : .22; radio = 9;
         malla(cilindro, M.negro, g, 0, 0, 0, [r, .05, r]);
         const t = malla(perillaG, M.goma, g, 0, .04, 0, [r * .78, alto - .06, r * .78]);
-        malla(cilindro, M.gris, t, 0, 1.08, 0, [.72, .015, .72]);
-        if (!p.lisa) malla(caja, M.linea, t, 0, 1.1, -.52, [.13, .03, .85]);
+        malla(cilindro, M.gris, t, 0, 1.06, 0, [.66, .03, .66]);
+        if (!p.lisa) { malla(caja, M.linea, t, 0, 1.085, -.47, [.1, .02, .72]); malla(caja, M.linea, t, 0, .72, -.885, [.1, .62, .05]).rotation.x = -.14; }
         mover = (k) => { t.rotation.y = -k * 2.1; };
       }
       if (p.t === 'vfader' || p.t === 'hfader') {
         const v = p.t === 'vfader', l = p.l / 100, w = p.w / 100, h = p.h / 100, corre = l / 2 * .8; ancho = v ? Math.max(w, .4) : l; prof = v ? l : h; alto = .26;
         malla(caja, M.hueco, g, 0, .004, 0, v ? [.06, .006, l] : [l, .006, .06]);
         const t = new T.Group(); g.add(t); malla(caja, M.metal, t, 0, .07, 0, v ? [.03, .14, .12] : [.12, .14, .03]);
-        malla(tecla(w, h, .16, .03, .03), M.goma, t, 0, .1);
-        malla(caja, M.linea, t, 0, .275, 0, v ? [w * .86, .006, .022] : [.022, .006, h * .86]);
+        malla(capuchon(v ? h : w, v ? w : h, v), M.goma, t, 0, .09);
+        malla(caja, M.linea, t, 0, .226, 0, v ? [w * .86, .006, .022] : [.022, .006, h * .86]);
         const base = p.pos || 0, poner = (k) => { t.position[v ? 'z' : 'x'] = k * corre; }; poner(base);
         mover = (k) => poner(base ? base - Math.abs(k) * base * 1.9 : k);
       }
@@ -182,20 +203,20 @@ export function armar(datos, { anisotropia = 8 } = {}) {
       if (p.t === 'plato') {
         const R = p.r / 100; ancho = prof = R * 1.54; alto = .3; radio = 9;
         const disco = lienzo(1024, 1024, (c) => {
-          const b = c.createConicGradient(.6, 512, 512); [['#2b2e31', 0], ['#474c50', .12], ['#26282b', .27], ['#2d3033', .5], ['#4a4f53', .62], ['#26282b', .78], ['#2b2e31', 1]].forEach(([q, k]) => b.addColorStop(k, q));
-          c.fillStyle = b; c.fillRect(0, 0, 1024, 1024); c.lineWidth = 1; for (let r = 190; r < 505; r += 5) { c.strokeStyle = r % 2 ? 'rgb(0 0 0/.22)' : 'rgb(255 255 255/.05)'; c.beginPath(); c.arc(512, 512, r, 0, 7); c.stroke(); }
+          const b = c.createConicGradient(.6, 512, 512); [['#2a2b2d', 0], ['#2a2b2d', 1]].forEach(([q, k]) => b.addColorStop(k, q));
+          c.fillStyle = b; c.fillRect(0, 0, 1024, 1024); c.lineWidth = 1; for (let r = 190; r < 505; r += 5) { c.strokeStyle = r % 2 ? 'rgb(0 0 0/.34)' : 'rgb(255 255 255/.05)'; c.beginPath(); c.arc(512, 512, r, 0, 7); c.stroke(); }
           c.fillStyle = '#141516'; c.beginPath(); c.arc(512, 512, 176, 0, 7); c.fill(); c.strokeStyle = '#8b9397'; c.lineWidth = 5; c.stroke();
           c.fillStyle = '#eef1f1'; c.fillRect(506, 350, 12, 96);
           if (p.visor) { c.fillStyle = '#05070d'; c.beginPath(); c.arc(512, 512, 176, 0, 7); c.fill(); c.strokeStyle = '#35d6ff'; c.lineWidth = 14; c.beginPath(); c.arc(512, 512, 150, -1.57, 2.2); c.stroke(); c.fillStyle = '#fff'; c.font = `700 72px ${LETRA}`; c.textAlign = 'center'; c.fillText('124.0', 512, 536); }
         });
         const t = new T.Group(); g.add(t); malla(cilindro, M.gris, t, 0, .2, 0, [R * .78, .1, R * .78]);
-        const d = malla(new T.CircleGeometry(R * .775, 72).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: disco, roughness: .36, metalness: .45, emissive: '#ffffff', emissiveMap: disco, emissiveIntensity: p.visor ? .25 : .06 }), t, 0, .302); d.castShadow = false;
+        const d = malla(new T.CircleGeometry(R * .775, 72).rotateX(-Math.PI / 2), new T.MeshPhysicalMaterial({ map: disco, roughness: .4, metalness: .8, anisotropy: .85, anisotropyMap: surco, emissive: '#ffffff', emissiveMap: disco, emissiveIntensity: p.visor ? .25 : .06 }), t, 0, .302); d.castShadow = false;
         mover = (k) => { t.rotation.y = -k * 1.1; };
       }
       if (p.t === 'borde') {
         const R = p.r / 100; ancho = prof = R * 2; alto = .24; radio = 9; const t = new T.Group(); g.add(t);
-        malla(new T.LatheGeometry([[R * .78, .25], [R * .84, .26], [R * .97, .2], [R * .985, .17], [R * .985, .02], [R, .01]].map(([a, b]) => new T.Vector2(a, b)).reverse(), 96), mat('#202225', .5), t);
-        const h = new T.InstancedMesh(new T.SphereGeometry(1, 16, 8), mat('#0f1011', .45), 24), o = new T.Object3D();
+        malla(new T.LatheGeometry([[R * .78, .25], [R * .84, .26], [R * .97, .2], [R * .985, .17], [R * .985, .02], [R, .01]].map(([a, b]) => new T.Vector2(a, b)).reverse(), 96), mat('#151617', .38, .3), t);
+        const h = new T.InstancedMesh(new T.SphereGeometry(1, 16, 8), mat('#050606', .3), 24), o = new T.Object3D();
         for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; o.position.set(Math.cos(a) * R * .905, .226, Math.sin(a) * R * .905); o.rotation.set(0, -a, 0); o.scale.set(.065, .014, .125); o.updateMatrix(); h.setMatrixAt(i, o.matrix); } t.add(h);
         mover = (k) => { t.rotation.y = -k * .5; };
       }
@@ -203,7 +224,8 @@ export function armar(datos, { anisotropia = 8 } = {}) {
     return { g, p, ancho, prof, alto, radio, mover };
   }
 
-  const mMarca = new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), marcas = new T.Group(); raiz.add(marcas);
+  // Dos marcas con la misma forma: la elegida (ámbar, con resplandor) y la que está bajo el cursor (blanca, más fina).
+  const marcaDe = (color, grosor) => ({ m: new T.MeshBasicMaterial({ color, toneMapped: false }), grosor, grupo: raiz.add(new T.Group()).children.at(-1) }), elegida = marcaDe('#ffcf94', .03), rozada = marcaDe('#f1f0ec', .018);
   for (const z of zonas) for (const def of z.partes) {
     const c = { ...def, zona: z, piezas: [] };
     for (const p of def.partes) {
@@ -216,18 +238,19 @@ export function armar(datos, { anisotropia = 8 } = {}) {
     }
     controles.push(c);
   }
-  function marcar(c, color) {
-    if (color) mMarca.color.set(color);
-    marcas.children.forEach((o) => o.geometry.dispose()); marcas.clear(); if (!c) return;
+  function trazar(c, { m, grosor: gr, grupo }) {
+    grupo.traverse((o) => { o.geometry?.dispose(); if (o.material !== m) o.material?.dispose(); }); grupo.clear(); if (!c) return;
     for (const q of juntar(c.piezas)) {
-      const e = .055, gr = .035, w = q.ancho + e * 2, h = q.prof + e * 2, r = q.radio > 5 ? w / 2 : q.radio + e;
+      const e = .055, w = q.ancho + e * 2, h = q.prof + e * 2, r = q.radio > 5 ? w / 2 : q.radio + e;
       const s = rectangulo(w + gr * 2, h + gr * 2, r + gr); s.holes.push(rectangulo(w, h, r));
-      const o = new T.Mesh(new T.ShapeGeometry(s, 40), mMarca), v = new T.Vector3(); q.g.getWorldPosition(v); v.x += q.dx || 0; v.z += q.dz || 0;
+      const o = new T.Mesh(new T.ShapeGeometry(s, 40), m), v = new T.Vector3(); q.g.getWorldPosition(v); v.x += q.dx || 0; v.z += q.dz || 0;
       if (q.p.cara) { o.position.copy(v); o.position.z += q.p.cara === 'atras' ? -.02 : .02; if (q.p.cara === 'atras') o.rotation.y = Math.PI; }
       else { o.rotation.x = -Math.PI / 2; o.position.set(v.x, q.p.t === 'plato' ? .31 : .012, v.z); if (q.p.t === 'plato') o.scale.setScalar(.95); }
-      marcas.add(o);
+      grupo.add(o);
+      // Resplandor: anillos cada vez más anchos y tenues, como luz sobre el panel.
+      if (m === elegida.m) for (const [k, op] of [[.05, .3], [.11, .16], [.2, .09]]) { const f = rectangulo(w + gr * 2 + k * 2, h + gr * 2 + k * 2, r + gr + k); f.holes.push(rectangulo(w, h, r)); const b = new T.Mesh(new T.ShapeGeometry(f, 30), new T.MeshBasicMaterial({ color: '#ffb35c', transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })); b.position.z = -.002; o.add(b); }
     }
   }
-  function soltar() { raiz.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.emissiveMap?.dispose(); m.dispose(); } }); raiz.removeFromParent(); }
-  return { raiz, controles, tocables, cuerpo, marcar, soltar, px, pz };
+  function soltar() { raiz.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const t of ['map', 'emissiveMap', 'bumpMap', 'anisotropyMap']) m[t]?.dispose(); m.dispose(); } }); raiz.removeFromParent(); }
+  return { raiz, controles, tocables, cuerpo, marcar: (c) => trazar(c, elegida), rozar: (c) => trazar(c, rozada), soltar, px, pz };
 }

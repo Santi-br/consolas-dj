@@ -104,13 +104,13 @@ export default {
   caja: { x: 159, y: 442, w: 923, h: 439 }, ancho: 1113, alto: .83,
   programa: 'Serato DJ Lite en la compu',
   zonas: [
-    { id: 'todo', nombre: 'Todo', color: 'turquesa', vista: { x: 620, y: 664, w: 1000, h: 480 } },
-    { id: 'd1', nombre: 'Deck 1', titulo: 'Deck 1 (izquierda)', color: 'magenta', vista: { x: 312, y: 662, w: 320, h: 445 }, partes: deck(1) },
-    { id: 'mezcla', nombre: 'Mezclador', color: 'amarillo', vista: { x: 620, y: 662, w: 350, h: 445 }, partes: mezclador },
-    { id: 'fx', nombre: 'Efectos', color: 'verde', vista: { x: 620, y: 545, w: 230, h: 130 }, partes: efectos },
-    { id: 'd2', nombre: 'Deck 2', titulo: 'Deck 2 (derecha)', color: 'naranja', vista: { x: 928, y: 662, w: 320, h: 445 }, partes: deck(2) },
-    { id: 'atras', nombre: 'Atrás', color: 'azul', vista: { cara: 'atras', x: at(880), w: 360 }, partes: atras },
-    { id: 'adelante', nombre: 'Adelante', color: 'turquesa', vista: { cara: 'adelante', x: 400, w: 560 }, partes: [
+    { id: 'todo', nombre: 'Todo', vista: { x: 620, y: 664, w: 1000, h: 480 } },
+    { id: 'd1', nombre: 'Deck 1', titulo: 'Deck 1 (izquierda)', vista: { x: 312, y: 662, w: 320, h: 445 }, partes: deck(1) },
+    { id: 'mezcla', nombre: 'Mezclador', vista: { x: 620, y: 662, w: 350, h: 445 }, partes: mezclador },
+    { id: 'fx', nombre: 'Efectos', vista: { x: 620, y: 545, w: 230, h: 130 }, partes: efectos },
+    { id: 'd2', nombre: 'Deck 2', titulo: 'Deck 2 (derecha)', vista: { x: 928, y: 662, w: 320, h: 445 }, partes: deck(2) },
+    { id: 'atras', nombre: 'Atrás', vista: { cara: 'atras', x: at(880), w: 360 }, partes: atras },
+    { id: 'adelante', nombre: 'Adelante', vista: { cara: 'adelante', x: 400, w: 560 }, partes: [
       { id: 'auriculares', nombre: 'Auriculares', dice: null, partes: [{ t: 'jack', cara: 'adelante', x: 220, r: 8 }], para: 'Para enchufar tus auriculares.', como: ['Entra la ficha chica de 3,5 mm.', 'Tienen que ser de 32 ohms o más.'] }] },
   ],
   escritos: [

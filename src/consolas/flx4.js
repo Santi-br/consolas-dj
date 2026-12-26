@@ -166,13 +166,13 @@ export default {
   caja: { x: 0, y: 13, w: 1020, h: 564 }, ancho: 1020, alto: .83,
   programa: 'rekordbox en la compu',
   zonas: [
-    { id: 'todo', nombre: 'Todo', color: 'turquesa', vista: { x: 510, y: 300, w: 1130, h: 600 } },
-    { id: 'd1', nombre: 'Deck 1', titulo: 'Deck 1 (izquierda)', color: 'magenta', vista: { x: 174, y: 295, w: 350, h: 570 }, partes: deck(1) },
-    { id: 'mezcla', nombre: 'Mezclador', color: 'amarillo', vista: { x: 510, y: 295, w: 330, h: 570 }, partes: mezclador },
-    { id: 'fx', nombre: 'Efectos', color: 'verde', vista: { x: 625, y: 350, w: 200, h: 330 }, partes: efectos },
-    { id: 'd2', nombre: 'Deck 2', titulo: 'Deck 2 (derecha)', color: 'naranja', vista: { x: 846, y: 295, w: 350, h: 570 }, partes: deck(2) },
-    { id: 'atras', nombre: 'Atrás', color: 'azul', vista: { cara: 'atras', x: 437, w: 580 }, partes: atras },
-    { id: 'adelante', nombre: 'Adelante', color: 'turquesa', vista: { cara: 'adelante', x: 510, w: 700 }, partes: adelante },
+    { id: 'todo', nombre: 'Todo', vista: { x: 510, y: 300, w: 1130, h: 600 } },
+    { id: 'd1', nombre: 'Deck 1', titulo: 'Deck 1 (izquierda)', vista: { x: 174, y: 295, w: 350, h: 570 }, partes: deck(1) },
+    { id: 'mezcla', nombre: 'Mezclador', vista: { x: 510, y: 295, w: 330, h: 570 }, partes: mezclador },
+    { id: 'fx', nombre: 'Efectos', vista: { x: 625, y: 350, w: 200, h: 330 }, partes: efectos },
+    { id: 'd2', nombre: 'Deck 2', titulo: 'Deck 2 (derecha)', vista: { x: 846, y: 295, w: 350, h: 570 }, partes: deck(2) },
+    { id: 'atras', nombre: 'Atrás', vista: { cara: 'atras', x: 437, w: 580 }, partes: atras },
+    { id: 'adelante', nombre: 'Adelante', vista: { cara: 'adelante', x: 510, w: 700 }, partes: adelante },
   ],
   // Lo escrito sobre la consola: [texto, x, y, tamaño, estilo]. Estilo 'caja' = segunda función (SHIFT).
   escritos: [

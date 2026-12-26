@@ -188,12 +188,12 @@ export default {
   alto: 1.7,
   programa: 'Reproductor de cabina: música en pendrive o tarjeta SD, preparada con rekordbox',
   zonas: [
-    { id: 'todo', nombre: 'Todo', color: 'turquesa', vista: { x: 616, y: 818, w: 593, h: 817 } },
-    { id: 'plato', nombre: 'Plato', titulo: 'Plato, play y cue', color: 'amarillo', vista: { x: 616, y: 950, w: 560, h: 500 }, partes: zonaPlato },
-    { id: 'loops', nombre: 'Loops', titulo: 'Loops y hot cues', color: 'magenta', vista: { x: 578, y: 755, w: 480, h: 250 }, partes: zonaLoops },
-    { id: 'pantalla', nombre: 'Pantalla', titulo: 'Pantalla y búsqueda', color: 'azul', vista: { x: 616, y: 560, w: 560, h: 270 }, partes: zonaPantalla },
-    { id: 'tempo', nombre: 'Tempo', titulo: 'Tempo y sync', color: 'verde', vista: { x: 825, y: 980, w: 220, h: 420 }, partes: zonaTempo },
-    { id: 'atras', nombre: 'Atrás', color: 'naranja', vista: { cara: 'atras', x: 616, w: 560 }, partes: atras },
+    { id: 'todo', nombre: 'Todo', vista: { x: 616, y: 818, w: 593, h: 817 } },
+    { id: 'plato', nombre: 'Plato', titulo: 'Plato, play y cue', vista: { x: 616, y: 950, w: 560, h: 500 }, partes: zonaPlato },
+    { id: 'loops', nombre: 'Loops', titulo: 'Loops y hot cues', vista: { x: 578, y: 755, w: 480, h: 250 }, partes: zonaLoops },
+    { id: 'pantalla', nombre: 'Pantalla', titulo: 'Pantalla y búsqueda', vista: { x: 616, y: 560, w: 560, h: 270 }, partes: zonaPantalla },
+    { id: 'tempo', nombre: 'Tempo', titulo: 'Tempo y sync', vista: { x: 825, y: 980, w: 220, h: 420 }, partes: zonaTempo },
+    { id: 'atras', nombre: 'Atrás', vista: { cara: 'atras', x: 616, w: 560 }, partes: atras },
   ],
   // Lo escrito sobre la consola: [texto, x, y, tamaño, estilo].
   escritos: [
